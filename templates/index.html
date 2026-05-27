@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Rabin-Karp Algorithm Visualizer</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f172a,#1e1b4b,#4c1d95);
+min-height:100vh;
+padding:30px;
+color:white;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+}
+
+.glass{
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(15px);
+border-radius:20px;
+padding:25px;
+margin-bottom:25px;
+box-shadow:0 8px 25px rgba(0,0,0,0.3);
+}
+
+.title{
+text-align:center;
+margin-bottom:10px;
+font-size:2.7rem;
+}
+
+.subtitle{
+text-align:center;
+color:#d8b4fe;
+margin-bottom:25px;
+}
+
+.examples{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:15px;
+margin-bottom:20px;
+}
+
+.example{
+background:#6d28d9;
+padding:18px;
+border-radius:15px;
+cursor:pointer;
+text-align:center;
+transition:0.3s;
+}
+
+.example:hover{
+transform:translateY(-5px);
+}
+
+label{
+display:block;
+margin-bottom:8px;
+margin-top:12px;
+font-weight:500;
+}
+
+textarea,input{
+width:100%;
+padding:14px;
+border:none;
+border-radius:12px;
+margin-bottom:15px;
+font-size:15px;
+}
+
+textarea{
+height:180px;
+resize:vertical;
+}
+
+.row{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;
+}
+
+.buttons{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+margin-top:10px;
+}
+
+button{
+padding:12px 20px;
+border:none;
+border-radius:10px;
+font-weight:600;
+cursor:pointer;
+transition:0.3s;
+}
+
+.run{
+background:#22c55e;
+color:white;
+}
+
+.step{
+background:#3b82f6;
+color:white;
+}
+
+.auto{
+background:#eab308;
+color:black;
+}
+
+.reset{
+background:#ef4444;
+color:white;
+}
+
+button:hover{
+transform:translateY(-3px);
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:15px;
+}
+
+.stat{
+background:rgba(255,255,255,0.1);
+padding:20px;
+border-radius:15px;
+text-align:center;
+}
+
+.stat h3{
+margin-bottom:10px;
+}
+
+#stepViewer{
+background:#111827;
+border-radius:15px;
+padding:20px;
+min-height:220px;
+margin-top:15px;
+}
+
+.match{
+color:#22c55e;
+font-weight:bold;
+font-size:18px;
+}
+
+.nomatch{
+color:#ef4444;
+font-weight:bold;
+font-size:18px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+table th{
+background:#7c3aed;
+}
+
+table th,
+table td{
+padding:12px;
+border:1px solid rgba(255,255,255,0.2);
+text-align:center;
+}
+
+.footer{
+text-align:center;
+margin-top:20px;
+color:#d8b4fe;
+}
+
+@media(max-width:768px){
+.row{
+grid-template-columns:1fr;
+}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="glass">
+
+<h1 class="title">🔑 Rabin-Karp Visualizer</h1>
+
+<p class="subtitle">
+Hash-Based String Matching Algorithm
+</p>
+
+<div class="examples">
+
+<div class="example"
+onclick="loadExample(
+'HELLOWORLD',
+'WORLD'
+)">
+🔍 Substring Find
+</div>
+
+<div class="example"
+onclick="loadExample(
+'AAAAAAA',
+'AAA'
+)">
+📍 Multiple Match
+</div>
+
+<div class="example"
+onclick="loadExample(
+'ABABDABACDABABCABAB',
+'ABABCABAB'
+)">
+📚 Classic Example
+</div>
+
+</div>
+
+<form method="POST">
+
+<label>Text</label>
+
+<textarea
+id="text"
+name="text"
+required>{{ text }}</textarea>
+
+<label>Pattern</label>
+
+<input
+type="text"
+id="pattern"
+name="pattern"
+value="{{ pattern }}"
+required>
+
+<div class="row">
+
+<div>
+
+<label>Base Value (d)</label>
+
+<input
+type="number"
+name="base"
+value="{{ base }}">
+
+</div>
+
+<div>
+
+<label>Mod Value (q)</label>
+
+<input
+type="number"
+name="mod"
+value="{{ mod }}">
+
+</div>
+
+</div>
+
+<div class="buttons">
+
+<button class="run" type="submit">
+▶ Run
+</button>
+
+<button
+type="button"
+class="step"
+onclick="showNextStep()">
+⏭ Step
+</button>
+
+<button
+type="button"
+class="auto"
+onclick="autoPlay()">
+⏯ Auto
+</button>
+
+<button
+type="button"
+class="reset"
+onclick="resetPage()">
+🔄 Reset
+</button>
+
+</div>
+
+</form>
+
+</div>
+
+<div class="glass">
+
+<h2>🧩 Execution Steps</h2>
+
+<div id="stepViewer">
+Press Run and then use Step or Auto.
+</div>
+
+</div>
+
+{% if execution_time is not none %}
+
+<div class="glass">
+
+<h2>📊 Results</h2>
+
+<div class="stats">
+
+<div class="stat">
+<h3>Matches Found</h3>
+<p>{{ total_matches }}</p>
+</div>
+
+<div class="stat">
+<h3>Positions</h3>
+<p>
+{% if matches %}
+{{ matches|join(', ') }}
+{% else %}
+Not Found
+{% endif %}
+</p>
+</div>
+
+<div class="stat">
+<h3>Text Length</h3>
+<p>{{ txt_length }}</p>
+</div>
+
+<div class="stat">
+<h3>Pattern Length</h3>
+<p>{{ pat_length }}</p>
+</div>
+
+<div class="stat">
+<h3>Execution Time</h3>
+<p>{{ "%.8f"|format(execution_time) }}</p>
+</div>
+
+</div>
+
+</div>
+
+{% endif %}
+
+<div class="glass">
+
+<h2>🧠 How Rabin-Karp Works</h2>
+
+<p style="margin-top:15px;line-height:1.8;">
+1. Compute hash value of pattern.<br>
+2. Compute hash value of first text window.<br>
+3. Compare hashes.<br>
+4. If hashes match, verify characters.<br>
+5. Slide window using rolling hash.<br>
+6. Repeat until end of text.
+</p>
+
+</div>
+
+<div class="glass">
+
+<h2>⚔️ Algorithm Comparison</h2>
+
+<table>
+
+<tr>
+<th>Feature</th>
+<th>Naive</th>
+<th>KMP</th>
+<th>Rabin-Karp</th>
+</tr>
+
+<tr>
+<td>Main Idea</td>
+<td>Brute Force</td>
+<td>LPS Array</td>
+<td>Hashing</td>
+</tr>
+
+<tr>
+<td>Complexity</td>
+<td>O(n × m)</td>
+<td>O(n + m)</td>
+<td>O(n + m)</td>
+</tr>
+
+<tr>
+<td>Best For</td>
+<td>Small Inputs</td>
+<td>Single Pattern</td>
+<td>Multiple Patterns</td>
+</tr>
+
+<tr>
+<td>Extra Memory</td>
+<td>O(1)</td>
+<td>O(m)</td>
+<td>O(1)</td>
+</tr>
+
+</table>
+
+</div>
+
+<div class="footer">
+Built with Flask • Rabin-Karp Algorithm • Vercel Deployment
+</div>
+
+</div>
+
+<script>
+
+let steps = JSON.parse('{{ steps|safe }}');
+let current = 0;
+
+function showNextStep(){
+
+if(current >= steps.length){
+return;
+}
+
+let s = steps[current];
+
+document.getElementById("stepViewer").innerHTML = `
+
+<h3>Step ${current+1}</h3>
+
+<p><strong>Window Position:</strong> ${s.index}</p>
+
+<p><strong>Current Window:</strong> ${s.window}</p>
+
+<p><strong>Pattern Hash:</strong> ${s.pattern_hash}</p>
+
+<p><strong>Window Hash:</strong> ${s.window_hash}</p>
+
+<p class="${s.match ? 'match':'nomatch'}">
+${s.match ? '✅ MATCH FOUND':'❌ NO MATCH'}
+</p>
+
+`;
+
+current++;
+}
+
+function autoPlay(){
+
+let timer = setInterval(function(){
+
+if(current >= steps.length){
+clearInterval(timer);
+return;
+}
+
+showNextStep();
+
+},1200);
+
+}
+
+function resetPage(){
+window.location.href="/";
+}
+
+function loadExample(text,pattern){
+
+document.getElementById("text").value=text;
+document.getElementById("pattern").value=pattern;
+
+}
+
+</script>
+
+</body>
+</html>
